@@ -1,0 +1,28 @@
+{
+    "name": "qwiktest/qwiktest-php",
+    "description": "Official PHP library for the Qwiktest API: tests, enrolments, SSO launch links, results and signed webhooks.",
+    "type": "library",
+    "license": "MIT",
+    "keywords": ["qwiktest", "online exams", "tests", "lms", "sso", "webhooks", "api"],
+    "homepage": "https://qwiktest.in/developers",
+    "support": {"email": "support@qwiktest.in", "docs": "https://qwiktest.in/developers"},
+    "authors": [{"name": "Qwiktest", "email": "support@qwiktest.in"}],
+    "require": {
+        "php": ">=8.1",
+        "ext-json": "*"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^10.5",
+        "psr/http-client": "^1.0",
+        "psr/http-factory": "^1.0",
+        "nyholm/psr7": "^1.8"
+    },
+    "suggest": {
+        "ext-curl": "Used by default to call the API (without it, PHP streams are used).",
+        "psr/http-client": "Pass any PSR-18 client via Qwiktest\\Transport\\Psr18Transport."
+    },
+    "autoload": {"psr-4": {"Qwiktest\\": "src/"}},
+    "autoload-dev": {"psr-4": {"Qwiktest\\Tests\\": "tests/"}},
+    "config": {"sort-packages": true},
+    "scripts": {"test": "phpunit"}
+}
