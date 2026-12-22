@@ -18,7 +18,7 @@ use Qwiktest\Transport\HttpResponse;
 
 final class ErrorsTest extends TestCase
 {
-    /** Every code in packages/shared/src/open-api/errors.ts, with its status, maps to the documented class. */
+    /** Every code the API documents, with its status, maps to the documented class. */
     public function testEveryApiErrorMapsByStatus(): void
     {
         $codes = [

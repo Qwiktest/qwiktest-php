@@ -6,7 +6,7 @@ namespace Qwiktest\Exception;
 
 /**
  * Every API error has one shape: `{ "error": { "code", "message", "request_id", … } }`
- * (packages/shared/src/open-api/errors.ts). Each becomes a subclass of this, chosen by HTTP status.
+ * (https://qwiktest.in/developers/errors). Each becomes a subclass of this, chosen by HTTP status.
  */
 class QwiktestException extends \RuntimeException
 {
