@@ -6,7 +6,7 @@ namespace Qwiktest\Exception;
 
 /**
  * Every API error has one shape: `{ "error": { "code", "message", "request_id", … } }`
- * (https://qwiktest.in/developers/errors). Each becomes a subclass of this, chosen by HTTP status.
+ * (packages/shared/src/open-api/errors.ts). Each becomes a subclass of this, chosen by HTTP status.
  */
 class QwiktestException extends \RuntimeException
 {
@@ -24,6 +24,12 @@ class QwiktestException extends \RuntimeException
     public readonly ?string $field;
     /** A docs page about this error. */
     public readonly ?string $docUrl;
+    /** Plan refusals (402): how much of `limit` the account uses now, when the limit is a count. */
+    public readonly ?int $used;
+    /** Plan refusals (402): what the plan allows (-1 = unlimited, 0 = not on the plan). */
+    public readonly ?int $allowed;
+    /** Plan refusals (402): where the account owner upgrades. */
+    public readonly ?string $upgradeUrl;
     /** Seconds the API asked to wait (Retry-After). */
     public readonly ?float $retryAfter;
     /** @var array{limit: ?int, remaining: ?int, reset: ?int} */
@@ -32,7 +38,7 @@ class QwiktestException extends \RuntimeException
     public readonly array $headers;
 
     /**
-     * @param array{status?: ?int, request_id?: ?string, limit?: ?string, reason?: ?string, field?: ?string, doc_url?: ?string, retry_after?: ?float, rate_limit?: array{limit: ?int, remaining: ?int, reset: ?int}, headers?: array<string, string>} $details
+     * @param array{status?: ?int, request_id?: ?string, limit?: ?string, reason?: ?string, field?: ?string, doc_url?: ?string, used?: ?int, allowed?: ?int, upgrade_url?: ?string, retry_after?: ?float, rate_limit?: array{limit: ?int, remaining: ?int, reset: ?int}, headers?: array<string, string>} $details
      */
     public function __construct(string $errorCode, string $message, array $details = [], ?\Throwable $previous = null)
     {
@@ -44,6 +50,9 @@ class QwiktestException extends \RuntimeException
         $this->reason = $details['reason'] ?? null;
         $this->field = $details['field'] ?? null;
         $this->docUrl = $details['doc_url'] ?? null;
+        $this->used = $details['used'] ?? null;
+        $this->allowed = $details['allowed'] ?? null;
+        $this->upgradeUrl = $details['upgrade_url'] ?? null;
         $this->retryAfter = $details['retry_after'] ?? null;
         $this->rateLimit = $details['rate_limit'] ?? ['limit' => null, 'remaining' => null, 'reset' => null];
         $this->headers = $details['headers'] ?? [];

@@ -587,7 +587,9 @@ Every failure throws `Qwiktest\Exception\QwiktestException` (or a subclass) with
 | `reason` | the rule that refused the call (with `PLAN_LIMIT`, `CHANGE_REFUSED`, `QUESTION_INVALID`), e.g. `SANDBOX_TEST_LIMIT` |
 | `field` | the field to fix: the API's `param` (with `INVALID_REQUEST`, `UNKNOWN_FIELD`), e.g. `students.0.email` |
 | `docUrl` | the docs page for this code (`https://qwiktest.in/developers/errors#<CODE>`) |
-| `limit` | which limit was hit (rate-limit errors) |
+| `limit` | which limit was hit: a rate limit, or a plan limit such as `live_tests` |
+| `used`, `allowed` | plan refusals (402): how much the account uses and what the plan allows (`-1` unlimited, `0` not on the plan) |
+| `upgradeUrl` | plan refusals (402): where the account owner upgrades |
 | `retryAfter` | seconds the API asked to wait |
 | `rateLimit` | `['limit' => …, 'remaining' => …, 'reset' => …]` from the `RateLimit-*` headers |
 | `headers` | the reply's headers (lower-case names) |

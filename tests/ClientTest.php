@@ -118,6 +118,24 @@ final class ClientTest extends TestCase
         $client->tests->get('');
     }
 
+    public function testBodyDateTimesAreSentAsIsoAndBadJsonIsAValidationError(): void
+    {
+        $fake = new F(F::json([]));
+        $client = $fake->client();
+        $client->tests->update('tst_1', [
+            'starts_at' => new \DateTimeImmutable('2026-12-22 15:30:00', new \DateTimeZone('Asia/Kolkata')),
+            'sections' => [['opens_at' => new \DateTime('2027-01-01 00:00:00', new \DateTimeZone('UTC'))]],
+        ]);
+        $this->assertSame(['starts_at' => '2026-12-22T10:00:00.000Z', 'sections' => [['opens_at' => '2027-01-01T00:00:00.000Z']]], $fake->requests[0]['json']);
+        try {
+            $client->tests->update('tst_1', ['name' => "\xB1\x31"]);
+            $this->fail('sent a body that is not UTF-8');
+        } catch (ValidationException $error) {
+            $this->assertSame('INVALID_REQUEST', $error->errorCode);
+        }
+        $this->assertCount(1, $fake->requests);
+    }
+
     public function testLastResponse(): void
     {
         $fake = new F(F::json(['ok' => 1], 200, ['ratelimit-limit' => '600', 'ratelimit-remaining' => '599', 'ratelimit-reset' => '60', 'idempotent-replayed' => 'true']));

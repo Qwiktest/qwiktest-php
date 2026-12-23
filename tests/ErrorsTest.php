@@ -18,7 +18,7 @@ use Qwiktest\Transport\HttpResponse;
 
 final class ErrorsTest extends TestCase
 {
-    /** Every code the API documents, with its status, maps to the documented class. */
+    /** Every code in packages/shared/src/open-api/errors.ts, with its status, maps to the documented class. */
     public function testEveryApiErrorMapsByStatus(): void
     {
         $codes = [
@@ -58,6 +58,24 @@ final class ErrorsTest extends TestCase
             $this->assertSame('OPTIONS_TOO_FEW', $error->reason);
             $this->assertSame('options', $error->field);
             $this->assertSame('https://qwiktest.in/developers#errors', $error->docUrl);
+        }
+    }
+
+    public function testPlanRefusalFields(): void
+    {
+        $fake = new F(F::error('PLAN_LIMIT', 402, [], ['reason' => 'PLAN_LIMIT', 'limit' => 'live_tests', 'used' => 1, 'allowed' => 1, 'upgrade_url' => 'https://app.qwiktest.in/account?tab=billing']));
+        try {
+            $fake->client()->tests->publish('tst_1');
+            $this->fail('expected a PermissionException');
+        } catch (PermissionException $error) {
+            $this->assertSame(['live_tests', 1, 1, 'https://app.qwiktest.in/account?tab=billing'], [$error->limit, $error->used, $error->allowed, $error->upgradeUrl]);
+        }
+        $fake = new F(F::error('NOT_FOUND', 404, [], ['used' => true, 'allowed' => '2']));
+        try {
+            $fake->client()->tests->get('tst_1');
+            $this->fail('expected a NotFoundException');
+        } catch (NotFoundException $error) {
+            $this->assertSame([null, null, null], [$error->used, $error->allowed, $error->upgradeUrl]);
         }
     }
 

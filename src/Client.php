@@ -182,7 +182,11 @@ final class Client
         }
         $payload = null;
         if ($hasBody) {
-            $payload = json_encode($body === [] ? new \stdClass() : $body, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
+            try {
+                $payload = json_encode($body === [] ? new \stdClass() : self::jsonValues($body), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
+            } catch (\JsonException $error) {
+                throw new ValidationException('INVALID_REQUEST', 'The request body cannot be sent as JSON: ' . $error->getMessage() . '.');
+            }
         }
 
         for ($retry = 0; ; $retry++) {
@@ -247,6 +251,9 @@ final class Client
                     'reason' => self::str($apiError['reason'] ?? null),
                     'field' => self::str($apiError['field'] ?? null) ?? self::str($apiError['param'] ?? null),
                     'doc_url' => self::str($apiError['doc_url'] ?? null),
+                    'used' => is_int($apiError['used'] ?? null) ? $apiError['used'] : null,
+                    'allowed' => is_int($apiError['allowed'] ?? null) ? $apiError['allowed'] : null,
+                    'upgrade_url' => self::str($apiError['upgrade_url'] ?? null),
                     'retry_after' => $wait,
                     'rate_limit' => $rateLimit,
                     'headers' => $response->headers,
@@ -290,7 +297,7 @@ final class Client
                 continue;
             }
             if ($value instanceof \DateTimeInterface) {
-                $value = \DateTimeImmutable::createFromInterface($value)->setTimezone(new \DateTimeZone('UTC'))->format('Y-m-d\TH:i:s.v\Z');
+                $value = self::isoTime($value);
             } elseif (is_bool($value)) {
                 $value = $value ? 'true' : 'false';
             } elseif (!is_scalar($value)) {
@@ -299,6 +306,29 @@ final class Client
             $pairs[] = rawurlencode((string) $name) . '=' . rawurlencode((string) $value);
         }
         return $pairs === [] ? $url : $url . '?' . implode('&', $pairs);
+    }
+
+    /**
+     * DateTime values in a body become UTC ISO 8601 strings (as in a query); json_encode would write their internals.
+     *
+     * @param array<array-key, mixed> $value
+     * @return array<array-key, mixed>
+     */
+    private static function jsonValues(array $value): array
+    {
+        foreach ($value as $key => $item) {
+            if ($item instanceof \DateTimeInterface) {
+                $value[$key] = self::isoTime($item);
+            } elseif (is_array($item)) {
+                $value[$key] = self::jsonValues($item);
+            }
+        }
+        return $value;
+    }
+
+    private static function isoTime(\DateTimeInterface $time): string
+    {
+        return \DateTimeImmutable::createFromInterface($time)->setTimezone(new \DateTimeZone('UTC'))->format('Y-m-d\TH:i:s.v\Z');
     }
 
     /** Retry-After as seconds: delta-seconds or an HTTP date. */
