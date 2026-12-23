@@ -13,6 +13,9 @@ trait ClientResources
     public readonly \Qwiktest\Resources\Sections $sections;
     public readonly \Qwiktest\Resources\Questions $questions;
     public readonly \Qwiktest\Resources\QuestionBanks $questionBanks;
+    public readonly \Qwiktest\Resources\Media $media;
+    public readonly \Qwiktest\Resources\CodingQuestions $codingQuestions;
+    public readonly \Qwiktest\Resources\CodingGenerations $codingGenerations;
     public readonly \Qwiktest\Resources\RecurringTests $recurringTests;
     public readonly \Qwiktest\Resources\Series $series;
     public readonly \Qwiktest\Resources\Exports $exports;
@@ -34,6 +37,9 @@ trait ClientResources
         $this->sections = new \Qwiktest\Resources\Sections($this);
         $this->questions = new \Qwiktest\Resources\Questions($this);
         $this->questionBanks = new \Qwiktest\Resources\QuestionBanks($this);
+        $this->media = new \Qwiktest\Resources\Media($this);
+        $this->codingQuestions = new \Qwiktest\Resources\CodingQuestions($this);
+        $this->codingGenerations = new \Qwiktest\Resources\CodingGenerations($this);
         $this->recurringTests = new \Qwiktest\Resources\RecurringTests($this);
         $this->series = new \Qwiktest\Resources\Series($this);
         $this->exports = new \Qwiktest\Resources\Exports($this);

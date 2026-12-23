@@ -6,5 +6,5 @@ namespace Qwiktest;
 
 final class Version
 {
-    public const SDK = '0.1.2';
+    public const SDK = '0.1.3';
 }

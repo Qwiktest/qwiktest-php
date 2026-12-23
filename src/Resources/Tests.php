@@ -13,12 +13,16 @@ final class Tests extends Resource
 {
     public readonly TestsSections $sections;
     public readonly TestsQuestions $questions;
+    public readonly TestsCodingQuestions $codingQuestions;
+    public readonly TestsCodingGenerations $codingGenerations;
 
     public function __construct(\Qwiktest\Client $client)
     {
         parent::__construct($client);
         $this->sections = new TestsSections($client);
         $this->questions = new TestsQuestions($client);
+        $this->codingQuestions = new TestsCodingQuestions($client);
+        $this->codingGenerations = new TestsCodingGenerations($client);
     }
 
     /**

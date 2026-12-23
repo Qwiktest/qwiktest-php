@@ -179,4 +179,25 @@ final class ClientTest extends TestCase
         }
         $this->assertGreaterThan(40, count(Operations::OPERATIONS));
     }
+
+    public function testCodingQuestionsAndAiGenerations(): void
+    {
+        $question = ['question_id' => 'qst_1', 'validated' => false, 'check' => ['status' => 'running']];
+        $fake = new F(F::json($question, 201), F::json($question), F::json(['generation_id' => 'cgn_1', 'items' => []], 201));
+        $client = $fake->client();
+        $client->tests->codingQuestions->create('tst_1', [
+            'type' => 'sql',
+            'text' => 'List every name.',
+            'schema_sql' => 'CREATE TABLE s(name TEXT);',
+            'reference' => ['source' => 'SELECT name FROM s;'],
+            'cases' => [['kind' => 'sample', 'input' => '']],
+        ]);
+        $this->assertSame('https://open.example.test/v1/tests/tst_1/coding-questions', $fake->requests[0]['url']);
+        $client->codingQuestions->check('qst_1', ['wait_seconds' => 20]);
+        $this->assertSame('https://open.example.test/v1/questions/qst_1/coding/check', $fake->requests[1]['url']);
+        $this->assertSame(['wait_seconds' => 20], json_decode((string) $fake->requests[1]['body'], true));
+        $client->tests->codingGenerations->create('tst_1', ['kind' => 'coding', 'count' => 2, 'topic' => 'Arrays']);
+        $this->assertSame('https://open.example.test/v1/tests/tst_1/coding-generations', $fake->requests[2]['url']);
+        $this->assertArrayHasKey('idempotency-key', $fake->requests[2]['headers']);
+    }
 }

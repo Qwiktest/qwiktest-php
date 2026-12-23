@@ -3,6 +3,17 @@
 All notable changes to `qwiktest/qwiktest-php`. The API itself has its own changelog at
 [qwiktest.in/developers/changelog](https://qwiktest.in/developers/changelog).
 
+## 0.1.3 (2026-12-23)
+
+- Pictures, audio and video for questions: `$qt->media->create` (then PUT the bytes to `upload.url` with your key and
+  the signed Content-Type) and `$qt->media->fromUrl` (Qwiktest downloads a public https link). Send the reply's
+  `media_id` (`med_…`) on a question or an option.
+- Coding (DSA) and SQL questions: `$qt->tests->codingQuestions->create`, `$qt->codingQuestions->get` / `update` /
+  `addCases` / `check` (async: pass `wait_seconds` up to 25, then poll `get`). Hidden cases, the reference and
+  must-fail answers are write-only.
+- AI-written coding / SQL questions: `$qt->tests->codingGenerations->create` (live keys, AI credits),
+  `$qt->codingGenerations->get` and `regenerate`.
+
 ## 0.1.2 (2026-12-23)
 
 - Plan refusals (402) carry `used`, `allowed` and `upgradeUrl`, so an app can say "1 of 1 live tests used" and link to the upgrade page.
